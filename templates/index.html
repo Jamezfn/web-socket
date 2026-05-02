@@ -1,0 +1,52 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fast API websocket demo</title>
+</head>
+<body>
+    <h1>FastAPI websocket Demo</h1>
+    <form>
+        <label for="message">Message</label>
+        <p>
+            <input type="text" name="message" id="message">
+            <button type="submit">Send</button>
+        </p>
+    </form>
+    <div id="messages"></div>
+    <script>
+        const ws = new WebSocket(`ws://${window.location.host}/ws`);
+        const form = document.querySelector('form');
+        const messageDiv = document.getElementById('messages');
+        ws.onopen = () => {
+            console.log('Connected to websocket Server')
+        }
+
+        ws.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            console.log("Recieved message: ", message);
+
+            const newMessage = document.createElement('p');
+            newMessage.innerHTML = `<b>${message.server}</b> says ${message.content}`;
+            messageDiv.appendChild(newMessage);
+            const hr = document.createElement('hr');
+
+            messageDiv.appendChild(hr);
+        }
+
+        ws.onerror = (error) => {
+            console.log(`Websocket Error: ${error}`);
+        }
+
+        form.addEventListener('submit', (event) => {
+            const formData = new FormData(form);
+            const message = formData.get('message');
+
+            ws.send(JSON.stringify({ client_ip: `${window.location.host}:${window.location.port}`, content: message }));
+            form.reset();
+            event.preventDefault();
+        });
+        
+    </script>
+</body>
+</html>
